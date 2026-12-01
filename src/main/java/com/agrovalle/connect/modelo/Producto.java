@@ -1,5 +1,6 @@
 package com.agrovalle.connect.modelo;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -10,7 +11,7 @@ import jakarta.persistence.Table;
 import java.time.LocalDate;
 
 /**
- * Representa una cosecha/producto publicado por un productor
+ * Representa una cosecha/producto publicado por un productor o vendedor
  * (HU-02: Publicacion de Productos).
  */
 @Entity
@@ -33,9 +34,16 @@ public class Producto {
 
     private String ubicacion;
 
+    @Column(name = "imagen_url", length = 500)
+    private String imagenUrl;
+
     @ManyToOne
     @JoinColumn(name = "productor_id")
     private Productor productor;
+
+    @ManyToOne
+    @JoinColumn(name = "vendedor_id")
+    private Vendedor vendedor;
 
     public Producto() {
     }
@@ -106,11 +114,27 @@ public class Producto {
         this.ubicacion = ubicacion;
     }
 
+    public String getImagenUrl() {
+        return imagenUrl;
+    }
+
+    public void setImagenUrl(String imagenUrl) {
+        this.imagenUrl = imagenUrl;
+    }
+
     public Productor getProductor() {
         return productor;
     }
 
     public void setProductor(Productor productor) {
         this.productor = productor;
+    }
+
+    public Vendedor getVendedor() {
+        return vendedor;
+    }
+
+    public void setVendedor(Vendedor vendedor) {
+        this.vendedor = vendedor;
     }
 }

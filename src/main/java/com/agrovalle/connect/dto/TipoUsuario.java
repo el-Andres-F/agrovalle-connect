@@ -4,5 +4,6 @@ package com.agrovalle.connect.dto;
 public enum TipoUsuario {
     PRODUCTOR,
     COMPRADOR,
-    ADMIN
+    ADMIN,
+    VENDEDOR
 }

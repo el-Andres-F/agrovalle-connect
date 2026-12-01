@@ -31,3 +31,10 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### AgroValle Connect ###
+uploads/
+fuera-del-repo/
+docs/*.sql
+!docs/diseno/*.sql
+.vscode/

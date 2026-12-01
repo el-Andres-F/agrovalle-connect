@@ -1,0 +1,61 @@
+:root {
+  --vendedor: #a47c2d;
+  --vendedor-hover: #8c6825;
+  --vendedor-pale: #fff4d9;
+  --vendedor-light: #fef9f0;
+}
+
+.sales-banner {
+  background: linear-gradient(112deg, #8b6d2a, #a47c2d) !important;
+}
+
+.sales-banner .welcome-copy { max-width: 430px; }
+.sales-total { color: #ffe8b2; }
+.sales-delta { color: rgba(255,255,255,.85); }
+.sales-delta b { color: #fff; }
+.sales-delta b.down { color: #ffe0d6; }
+
+.admin-readonly-notice {
+  margin-bottom: 18px;
+  padding: 14px 18px;
+  border: 1px solid #e7d4a9;
+  border-radius: 12px;
+  background: #fff8e9;
+  color: #684f1e;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.admin-readonly-notice strong { display: block; margin-bottom: 3px; }
+.admin-readonly-notice[hidden] { display: none; }
+
+.week-chart { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; padding: 20px; }
+.chart-label { color: rgba(255,255,255,.7); font-size: 11px; font-weight: 600; letter-spacing: .8px; }
+.week-bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; height: 130px; margin-top: 16px; }
+.week-bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; height: 100%; color: rgba(255,255,255,.8); font-size: 10px; font-weight: 500; }
+.week-bar i { display: block; width: 100%; min-height: 6px; border-radius: 6px; background: rgba(255,255,255,.25); transition: height .3s ease, background .3s; }
+.week-bar.top i { background: #ffe8b2; }
+
+.gold-icon { background: var(--vendedor-pale); color: var(--vendedor); }
+.gold-form-icon { background: var(--vendedor-pale); color: var(--vendedor); }
+.gold-button { background: var(--vendedor); }
+.gold-button:hover { background: var(--vendedor-hover); }
+.gold-pill { background: var(--vendedor-pale); color: var(--vendedor); }
+.filter-chips button.active { background: var(--vendedor); color: #fff; }
+.product-card .repeat { background: var(--vendedor); }
+.product-card .repeat:hover { background: var(--vendedor-hover); }
+
+.stat-gold { background: var(--vendedor-pale); color: #a47c2d; }
+.tile-gold { background: var(--vendedor-pale); }
+.tile-gold strong { color: var(--vendedor); }
+.tile-rose { background: #fde6e1; }
+
+.kpi-grid .stat-icon { font-size: 19px; }
+
+@media (max-width: 1050px) {
+  .kpi-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 760px) {
+  .sales-banner { flex-direction: column; align-items: stretch; }
+  .week-chart { width: 100%; }
+  .product-grid { grid-template-columns: 1fr; }
+}

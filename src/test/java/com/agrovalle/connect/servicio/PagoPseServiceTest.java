@@ -13,9 +13,11 @@ import com.agrovalle.connect.dto.SolicitudPagoPse;
 import com.agrovalle.connect.modelo.Comprador;
 import com.agrovalle.connect.modelo.Pedido;
 import com.agrovalle.connect.modelo.Producto;
+import com.agrovalle.connect.modelo.Vendedor;
 import com.agrovalle.connect.repositorio.CompradorRepository;
 import com.agrovalle.connect.repositorio.PedidoRepository;
 import com.agrovalle.connect.repositorio.ProductoRepository;
+import com.agrovalle.connect.repositorio.VendedorRepository;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,6 +43,9 @@ class PagoPseServiceTest {
 
     @Mock
     private CheckoutStrategy checkoutStrategy;
+
+    @Mock
+    private VendedorRepository vendedorRepository;
 
     @InjectMocks
     private PagoPseService pagoPseService;
@@ -102,6 +107,50 @@ class PagoPseServiceTest {
         assertEquals(true, respuesta.pagoDisponible());
         assertNotNull(respuesta.referencia());
         verify(checkoutStrategy).crearUrl(any(), anyLong(), any(Comprador.class));
+    }
+
+    @Test
+    void vendedorAprobadoPuedeComprarYSeVinculaAUnPerfilDeComprador() {
+        Vendedor vendedor = new Vendedor();
+        vendedor.setId(11L);
+        vendedor.setNombre("Ana");
+        vendedor.setApellido("Lopez");
+        vendedor.setCorreo("ana@example.com");
+        vendedor.setTelefono("3001234567");
+        Comprador perfilComprador = org.mockito.Mockito.mock(Comprador.class);
+        when(perfilComprador.getId()).thenReturn(27L);
+        when(vendedorRepository.findByIdAndActivoTrue(11L)).thenReturn(Optional.of(vendedor));
+        when(compradorRepository.save(any(Comprador.class))).thenReturn(perfilComprador);
+        when(compradorRepository.findById(27L)).thenReturn(Optional.of(perfilComprador));
+        when(productoRepository.findById(9L)).thenReturn(Optional.of(producto));
+        when(checkoutStrategy.disponible()).thenReturn(false);
+        when(pedidoRepository.save(any(Pedido.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var respuesta = pagoPseService.iniciarComoVendedor(solicitud(1), 11L);
+
+        assertEquals(false, respuesta.pagoDisponible());
+        assertEquals(perfilComprador, vendedor.getComprador());
+        verify(compradorRepository).save(any(Comprador.class));
+        verify(vendedorRepository).save(vendedor);
+        verify(pedidoRepository).save(any(Pedido.class));
+    }
+
+    @Test
+    void vendedorReutilizaSuPerfilDeCompradorAlComprarNuevamente() {
+        Vendedor vendedor = new Vendedor();
+        Comprador perfilComprador = org.mockito.Mockito.mock(Comprador.class);
+        when(perfilComprador.getId()).thenReturn(27L);
+        vendedor.setComprador(perfilComprador);
+        when(vendedorRepository.findByIdAndActivoTrue(11L)).thenReturn(Optional.of(vendedor));
+        when(compradorRepository.findById(27L)).thenReturn(Optional.of(perfilComprador));
+        when(productoRepository.findById(9L)).thenReturn(Optional.of(producto));
+        when(checkoutStrategy.disponible()).thenReturn(false);
+        when(pedidoRepository.save(any(Pedido.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        pagoPseService.iniciarComoVendedor(solicitud(1), 11L);
+
+        verify(compradorRepository, never()).save(any(Comprador.class));
+        verify(vendedorRepository, never()).save(any(Vendedor.class));
     }
 
     @Test

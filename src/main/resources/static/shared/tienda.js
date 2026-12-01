@@ -33,12 +33,13 @@ export function addToCart(product) {
   if (item) {
     if (item.quantity >= Number(product.cantidad)) { toast("Ya agregaste toda la cantidad disponible."); return false; }
     item.quantity += 1;
+    item.imageUrl = product.imagenUrl || item.imageUrl || "";
   } else {
     cart.push({
       id: product.id, name: product.nombre, price: Number(product.precio) || 0, quantity: 1,
       available: Number(product.cantidad) || 0, producer: product.productor?.nombre || "Productor local",
       producerId: product.productor?.id ?? null, place: product.ubicacion || product.productor?.ubicacion || "",
-      category: product.categoria || "",
+      category: product.categoria || "", imageUrl: product.imagenUrl || "",
     });
   }
   saveCart(cart);
@@ -92,6 +93,7 @@ export function mountHeader({ active = "", onSearch = null, onLocationClick = nu
     <nav class="site-nav" aria-label="Secciones de la tienda">
       ${NAV.map(([key, href, label]) => `<a class="site-nav-link${key === active ? " active" : ""}" href="${href}">${label}</a>`).join("")}
       <a class="site-nav-link" id="admin-link" href="/admin.html" hidden>Gestión</a>
+      <a class="site-nav-link" id="vendedor-link" href="/vendedor/panel.html" hidden>Mi Panel</a>
     </nav>
     <a class="cart-btn" href="/carrito/" aria-label="Abrir carrito"><svg class="cart-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.4L22 9H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span class="cart-badge" id="cart-count" hidden>0</span></a>
     <a class="avatar" id="avatar" href="/acceso/index.html?next=${next}" aria-label="Iniciar sesión" title="Iniciar sesión"><img src="/iconos/usuario.png" alt=""></a>
@@ -113,6 +115,10 @@ export function mountHeader({ active = "", onSearch = null, onLocationClick = nu
   updateCartBadge();
   const session = loadSession().then((data) => {
     host.querySelector("#admin-link").hidden = !(data.autenticado && data.tipo === "ADMIN");
+    const vendedorLink = host.querySelector("#vendedor-link");
+    const puedeAbrirPanelVendedor = data.autenticado && ["ADMIN", "VENDEDOR"].includes(data.tipo);
+    vendedorLink.hidden = !puedeAbrirPanelVendedor;
+    vendedorLink.textContent = data.tipo === "ADMIN" ? "Panel vendedor" : "Mi Panel";
     host.querySelector("#logout-button").hidden = !data.autenticado;
     if (data.autenticado) {
       const avatar = host.querySelector("#avatar");

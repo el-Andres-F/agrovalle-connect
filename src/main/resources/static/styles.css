@@ -131,6 +131,9 @@ tbody tr:last-child td { border-bottom: 0; }
 .gold-pill { background: var(--gold-pale); color: #a47c2d; }
 .directory-list, .product-list { display: grid; }
 .directory-item { display: flex; align-items: center; gap: 11px; padding: 12px 1px; border-top: 1px solid #eff2ed; }
+.seller-application-actions { display: flex; flex-shrink: 0; gap: 8px; }
+.seller-reject-button { border: 1px solid #efc9c4; background: #fff3f0; color: #a53d32; cursor: pointer; }
+.seller-reject-button:hover { background: #ffe4df; }
 .person-avatar { flex: 0 0 auto; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #eaf1e8; color: #577550; font-size: 11px; font-weight: 700; }
 .person-info { min-width: 0; flex: 1; }
 .person-info strong, .product-info strong { display: block; overflow: hidden; color: #34443a; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
@@ -272,7 +275,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .filter-chips button.active { background: var(--forest); color: #fff; }
 .product-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .product-card { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
-.product-card .art { display: grid; place-items: center; height: 118px; font-size: 52px; }
+.product-card .art { position: relative; display: grid; place-items: center; height: 118px; overflow: hidden; font-size: 52px; }
 .product-card .body { position: relative; padding: 14px 15px 15px; }
 .product-card .cat { color: #8c978f; font-size: 8px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
 .product-card h3 { margin: 4px 0 3px; color: var(--forest); font-family: Manrope, sans-serif; font-size: 13px; }

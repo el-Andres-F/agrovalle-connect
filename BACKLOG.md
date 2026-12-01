@@ -232,4 +232,4 @@ La capacidad del equipo para el Sprint 1 es de **10 Story Points**. Se seleccion
 | HU-06 — Registro de Compradores | Must | 5 |
 | **Total** | | **10** |
 
-HU-02 y HU-04 (Publicación y Filtro de Categorías) pasan al Sprint 2. La descomposición técnica está en [`docs/sprint-1-planning.md`](docs/sprint-1-planning.md).
+HU-02 y HU-04 (Publicación y Filtro de Categorías) pasan al Sprint 2. La descomposición técnica está en [`docs/sprints/sprint-1/sprint-1-planning.md`](docs/sprints/sprint-1/sprint-1-planning.md).

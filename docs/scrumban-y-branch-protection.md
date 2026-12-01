@@ -5,7 +5,8 @@ Estos controles pertenecen a la configuración hospedada de GitHub y no se activ
 ## GitHub Projects
 
 - **Tablero existente:** https://github.com/users/el-Andres-F/projects/2 (columnas Backlog, To Do, En curso, En revisión y Hecho).
-- **Pendiente:** declarar los límites WIP en el nombre/descripción de las columnas y actualizar las tarjetas según `docs/kanban-sprint-2.md`.
+- **Verificado el 30 de noviembre de 2026:** la vista pública muestra los límites WIP `0 / 3` en En curso y `1 / 2` en En revisión. No se modificaron tarjetas para producir esta evidencia.
+- **Estado del tablero en ese corte:** Backlog 4, To Do 5, En curso 0, En revisión 1 y Hecho 5.
 
 | Estado | Límite WIP |
 |---|---:|
@@ -26,7 +27,7 @@ Ruta: **Settings → Branches → Add branch protection rule** (o **Rules → Ru
 6. Activar **Do not allow bypassing the above settings** (incluye administradores) y bloquear force-push y eliminación.
 7. Guardar y verificar con un PR de prueba que otro integrante apruebe.
 
-## Estado verificado en el historial público (4 de noviembre de 2026)
+## Estado de verificación
 
-- El workflow `ci.yml` terminó en verde sobre `main` (commit `89ae2ff`, integración del PR #29).
-- El PR #29 se integró sin revisiones registradas, por lo que la aprobación de pares aún no estaba exigida. Esa regla debe activarse y comprobarse con el siguiente PR antes de afirmar que está vigente.
+- **Historial al 4 de noviembre de 2026:** el workflow `ci.yml` terminó en verde sobre `main` (commit `89ae2ff`, integración del PR #29), que se integró sin revisiones registradas. En esa fecha no había evidencia de aprobación obligatoria.
+- **Estado actual comunicado por el usuario:** la protección de `main` está verificada y activa. No se adjuntó captura de Settings/Rulesets ni enlace a un PR de prueba en este workspace; incluir una de esas evidencias si la entrega exige comprobación documental.

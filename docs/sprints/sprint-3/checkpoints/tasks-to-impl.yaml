@@ -1,0 +1,80 @@
+metadata:
+  generated: "2026-11-30"
+  source_tasks: "docs/sprints/sprint-3/sprint-3-review.md"
+  last_updated: "2026-11-30"
+
+summary:
+  total_tasks: 5
+  completed_tasks: 5
+  in_progress_tasks: 0
+  pending_tasks: 0
+  completion_percentage: 100.0
+
+tasks:
+  - task_id: "T-S3-01"
+    description: "Unificar el contenedor con Java 17."
+    status: "completed"
+    verification:
+      build_passed: true
+      test_results:
+        command: "./mvnw.cmd -B clean verify"
+        passed: 93
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Dockerfile usa maven:3.9-eclipse-temurin-17 y eclipse-temurin:17-jre-alpine."
+  - task_id: "T-S3-02"
+    description: "Eliminar credenciales locales fijas del perfil principal."
+    status: "completed"
+    verification:
+      build_passed: true
+      test_results:
+        command: "./mvnw.cmd -Dtest=ConnectApplicationTests test"
+        passed: 1
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Las variables obligatorias se reciben por entorno y las pruebas usan valores aislados."
+  - task_id: "T-S3-03"
+    description: "Alinear el perfil de staging con variables de entorno."
+    status: "completed"
+  - task_id: "T-S3-04"
+    description: "Alinear el perfil de produccion con variables de entorno."
+    status: "completed"
+  - task_id: "T-S3-05"
+    description: "Hacer exigente el pipeline CD y verificar el endpoint de salud."
+    status: "completed"
+    verification:
+      build_passed: true
+      test_results:
+        command: "./mvnw.cmd -B checkstyle:check"
+        passed: 1
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Verificado: CD run #2 en GitHub Actions terminó en success el 26-nov-2026; GET /api/v1/estado respondió HTTP 200 en staging. Run: https://github.com/el-Andres-F/agrovalle-connect/actions/runs/45831290787"
+
+pending_tasks: []
+untracked_changes: []
+traceability_chain:
+  - chain_id: "TRACE-S3-01"
+    requirement: "SPRINT-3-CD"
+    plan_phase: "Despliegue continuo"
+    tasks: ["T-S3-01", "T-S3-05"]
+    files: ["Dockerfile", ".github/workflows/cd.yml"]
+    status: "complete"
+  - chain_id: "TRACE-S3-02"
+    requirement: "SPRINT-3-SECRETS"
+    plan_phase: "Configuracion segura"
+    tasks: ["T-S3-02", "T-S3-03", "T-S3-04"]
+    files:
+      - "src/main/resources/application.properties"
+      - "src/main/resources/application-staging.yml"
+      - "src/main/resources/application-prod.yml"
+    status: "complete"
+
+validation:
+  passed: true
+  errors: []
+  warnings: []
+  blocking_issues: []

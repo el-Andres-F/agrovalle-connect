@@ -1,5 +1,6 @@
-import { API, money, mountHeader, mountFooter, setLocationLabel, leer, LOC_KEY, addToCart, isFav, toggleFav } from "/shared/tienda.js";
+import { API, money, mountHeader, mountFooter, setLocationLabel, leer, LOC_KEY, addToCart, isFav, toggleFav, toast } from "/shared/tienda.js";
 import { CATEGORIAS, arteDe, claveCategoria, etiquetaCategoria, iniciales, municipioDe, normalizar, ubicacionDe } from "/shared/producto-art.js";
+import { renderProductImage } from "/shared/product-image.js";
 
 const params = new URLSearchParams(window.location.search);
 const state = {
@@ -15,6 +16,32 @@ mountHeader({
   onLocationClick: () => { byId("filtros").scrollIntoView({ block: "center" }); byId("filter-location").focus(); },
 });
 mountFooter();
+
+async function confirmarPagoRetornado() {
+  if (params.get("pago") !== "retorno") return;
+  const transaccionId = params.get("id");
+  params.delete("pago");
+  params.delete("id");
+  const query = params.toString();
+  window.history.replaceState({}, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
+  if (!transaccionId) {
+    toast("Wompi no devolvió el identificador de transacción; no se pudo confirmar el pago.");
+    return;
+  }
+  try {
+    const response = await fetch(`${API}/pagos/pse/confirmacion`, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ transaccionId }),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.message || result.detail || "No se pudo verificar el pago.");
+    toast(result.mensaje || "Estado del pago actualizado.");
+  } catch (error) {
+    toast(`${error.message} No se descontaron unidades.`);
+  }
+}
 
 function priceMatches(price) {
   if (state.price === "low") return price <= 2500;
@@ -45,11 +72,8 @@ function productCard(product) {
   const art = arteDe(product);
   const stock = Number(product.cantidad) || 0;
   const card = make("article", "product-card");
-  const tile = make("div", "product-art"); tile.style.background = art.bg;
-  const illustration = make("span", "produce-mark");
-  illustration.setAttribute("aria-hidden", "true");
-  illustration.innerHTML = '<svg viewBox="0 0 56 56"><path d="M11 46c1-13 9-23 27-32-1 18-8 29-20 31-4 1-7 1-7 1Zm0 0c7-8 14-14 23-20M22 30C10 30 7 22 8 15c11 0 17 4 18 12m1-3c0-9 5-14 13-15"/></svg>';
-  tile.append(illustration);
+  const tile = make("div", "product-art");
+  renderProductImage(tile, product, art);
   const heart = make("button", `heart${isFav(product.id) ? " on" : ""}`, isFav(product.id) ? "♥" : "♡");
   heart.type = "button";
   heart.setAttribute("aria-label", `Guardar ${product.nombre} en favoritos`);
@@ -166,4 +190,5 @@ byId("sort").addEventListener("change", (event) => { state.sort = event.target.v
 byId("filter-stock").addEventListener("click", () => { state.onlyStock = !state.onlyStock; render(); });
 byId("filter-favs").addEventListener("click", () => { state.onlyFavs = !state.onlyFavs; render(); });
 
+confirmarPagoRetornado();
 loadProducts();

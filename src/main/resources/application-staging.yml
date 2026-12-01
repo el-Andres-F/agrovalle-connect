@@ -2,9 +2,9 @@
 # configuradas en la PaaS. Se activa con SPRING_PROFILES_ACTIVE=staging.
 spring:
   datasource:
-    url: ${DB_URL_VAR}
-    username: ${DB_USER_VAR}
-    password: ${DB_PASS_VAR}
+    url: ${STAGING_DB_URL}
+    username: ${STAGING_DB_USER}
+    password: ${STAGING_DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -21,7 +21,7 @@ security:
   jwt:
     # Reservado para la clave de firma de tokens. La app actual autentica con HttpSession,
     # por lo que este valor aún no se lee en el código.
-    secret: ${JWT_SECRET_VAR}
+    secret: ${JWT_SECRET_KEY}
     expiration-ms: 86400000
 
 # En Staging no se aceptan credenciales de administrador por defecto:

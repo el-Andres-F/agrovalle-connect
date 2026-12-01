@@ -7,15 +7,17 @@ import com.agrovalle.connect.excepcion.RegistroDuplicadoException;
 import com.agrovalle.connect.excepcion.RegistroInvalidoException;
 import com.agrovalle.connect.modelo.Comprador;
 import com.agrovalle.connect.modelo.Productor;
+import com.agrovalle.connect.modelo.Vendedor;
 import com.agrovalle.connect.repositorio.CompradorRepository;
 import com.agrovalle.connect.repositorio.ProductorRepository;
+import com.agrovalle.connect.repositorio.VendedorRepository;
 import java.util.Locale;
 import java.util.regex.Pattern;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Registro de productores (HU-01) y compradores (HU-06). */
+/** Registro de productores (HU-01), compradores (HU-06) y vendedores. */
 @Service
 public class RegistroService {
 
@@ -31,22 +33,27 @@ public class RegistroService {
 
     private final CompradorRepository compradorRepository;
 
+    private final VendedorRepository vendedorRepository;
+
     private final BCryptPasswordEncoder codificador = new BCryptPasswordEncoder();
 
     public RegistroService(ProductorRepository productorRepository,
-            CompradorRepository compradorRepository) {
+            CompradorRepository compradorRepository,
+            VendedorRepository vendedorRepository) {
         this.productorRepository = productorRepository;
         this.compradorRepository = compradorRepository;
+        this.vendedorRepository = vendedorRepository;
     }
 
     @Transactional
     public RegistroResponse registrar(RegistroRequest datos) {
         if (datos == null || datos.tipo() == null) {
-            throw new RegistroInvalidoException("El campo 'tipo' es obligatorio (PRODUCTOR o COMPRADOR).");
+            throw new RegistroInvalidoException("El campo 'tipo' es obligatorio (PRODUCTOR, COMPRADOR o VENDEDOR).");
         }
         return switch (datos.tipo()) {
             case PRODUCTOR -> registrarProductor(datos);
             case COMPRADOR -> registrarComprador(datos);
+            case VENDEDOR -> registrarVendedor(datos);
             case ADMIN -> throw new RegistroInvalidoException(
                 "Las cuentas administrativas se configuran únicamente desde el servidor.");
         };
@@ -98,6 +105,44 @@ public class RegistroService {
         comprador.setContrasenaHash(codificador.encode(d.contrasena()));
         Comprador guardado = compradorRepository.save(comprador);
         return new RegistroResponse(guardado.getId(), TipoUsuario.COMPRADOR, guardado.getNombre());
+    }
+
+    private RegistroResponse registrarVendedor(RegistroRequest d) {
+        exigirTexto(d.nombre(), "nombre");
+        exigirTexto(d.nombreTienda(), "nombreTienda");
+        if (d.apellido() == null || d.apellido().isBlank()) {
+            throw new RegistroInvalidoException("El apellido es obligatorio.");
+        }
+        if (d.correo() == null || !CORREO.matcher(d.correo()).matches()) {
+            throw new RegistroInvalidoException("El correo no tiene un formato valido.");
+        }
+        if (d.telefono() == null || !TELEFONO.matcher(d.telefono()).matches()) {
+            throw new RegistroInvalidoException("El telefono debe ser un celular colombiano de 10 digitos.");
+        }
+        if (d.contrasena() == null || !CONTRASENA.matcher(d.contrasena()).matches()) {
+            throw new RegistroInvalidoException(
+                    "La contrasena debe tener minimo 8 caracteres, con letras y numeros.");
+        }
+        String correo = d.correo().trim().toLowerCase(Locale.ROOT);
+        if (vendedorRepository.existsByCorreo(correo)) {
+            throw new RegistroDuplicadoException("Ya existe un vendedor con ese correo.");
+        }
+        if (compradorRepository.existsByCorreo(correo)) {
+            throw new RegistroDuplicadoException("Ya existe una cuenta de comprador con ese correo.");
+        }
+        Vendedor vendedor = new Vendedor();
+        vendedor.setNombre(d.nombre().trim());
+        vendedor.setApellido(d.apellido().trim());
+        vendedor.setCorreo(correo);
+        vendedor.setTelefono(d.telefono());
+        vendedor.setContrasenaHash(codificador.encode(d.contrasena()));
+        if (d.ubicacion() != null && !d.ubicacion().isBlank()) {
+            vendedor.setUbicacionTienda(d.ubicacion().trim());
+        }
+        vendedor.setNombreTienda(d.nombreTienda().trim());
+        vendedor.setActivo(false);
+        Vendedor guardado = vendedorRepository.save(vendedor);
+        return new RegistroResponse(guardado.getId(), TipoUsuario.VENDEDOR, guardado.getNombre());
     }
 
     private void exigirTexto(String valor, String campo) {
