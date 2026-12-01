@@ -1,4 +1,4 @@
-name: Integración Continua AgroValle Connect
+name: CI Pipeline
 
 on:
   push:

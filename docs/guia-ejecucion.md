@@ -51,6 +51,12 @@ http://localhost:8080/
 
 La ruta raiz abre el panel web de AgroValle Connect. Desde alli puedes registrar productores y publicar productos; las listas se actualizan automaticamente. Deja esa terminal abierta mientras usas el panel. Para detener el servidor presiona `Ctrl+C` en esa terminal.
 
+Al publicar un producto, el administrador y el vendedor pueden adjuntar una foto JPG, PNG o WebP de hasta 5 MB. Si se omite o no se puede cargar, el producto conserva su ilustracion emoji. Las imagenes se guardan en `uploads/productos`; para cambiar esa ubicacion, define `AGROVALLE_UPLOADS_DIRECTORY` antes de iniciar el servidor.
+
+Una cuenta de vendedor aprobada también puede usar la tienda, pagar pedidos y consultar su historial sin cerrar la sesión de vendedor. Los pedidos de compra se asocian a un perfil comprador vinculado a esa cuenta.
+
+Para habilitar pagos PSE reales configura `WOMPI_PUBLIC_KEY`, `WOMPI_INTEGRITY_SECRET` y `WOMPI_API_BASE_URL` en el entorno del servidor. Usa `https://sandbox.wompi.co/v1` para pruebas o `https://production.wompi.co/v1` para producción, de acuerdo con las llaves. El inventario se descuenta cuando Wompi reporta la transacción como `APPROVED` y el navegador vuelve a AgroValle; pedidos pendientes o rechazados no descuentan unidades. Sin estas llaves, el sistema solo registra el pedido como pendiente y no realiza un cobro.
+
 ## 4. Probar HU-01 — Registro de agricultores
 
 Abre una segunda terminal PowerShell y ejecuta:
@@ -110,6 +116,14 @@ Invoke-RestMethod -Uri 'http://localhost:8080/api/v1/productos?categoria=CAFE'
 
 La respuesta debe mostrar el producto publicado y su productor relacionado.
 
+## 6. Solicitar y aprobar una cuenta de vendedor
+
+1. Abre `http://localhost:8080/vendedor/registro.html` y envia la solicitud con los datos de la tienda.
+2. Inicia sesion como administrador y abre **Solicitudes vendedor** en el panel de administracion.
+3. Revisa la tienda y selecciona **Aprobar** para habilitarla o **Rechazar** para eliminar la solicitud. Una solicitud rechazada puede enviarse de nuevo.
+4. Hasta que se apruebe, la cuenta no puede iniciar sesion.
+5. El vendedor puede entrar desde `http://localhost:8080/vendedor/index.html` usando el correo y la contrasena de su solicitud.
+
 ## Rutas disponibles
 
 | Metodo | Ruta | Funcion |
@@ -121,6 +135,10 @@ La respuesta debe mostrar el producto publicado y su productor relacionado.
 | POST | `/api/v1/productos` | Publicar producto |
 | GET | `/api/v1/productos` | Consultar productos |
 | GET | `/api/v1/productos?categoria=CAFE` | Filtrar productos |
+| POST | `/api/v1/auth/register` | Crear cuenta de comprador o solicitar cuenta de vendedor |
+| GET | `/api/v1/admin/vendedores/pendientes` | Listar solicitudes de vendedor pendientes (admin) |
+| POST | `/api/v1/admin/vendedores/{id}/aprobar` | Aprobar una cuenta de vendedor (admin) |
+| POST | `/api/v1/admin/vendedores/{id}/rechazar` | Rechazar y eliminar una solicitud de vendedor (admin) |
 
 ## Flujo rapido
 

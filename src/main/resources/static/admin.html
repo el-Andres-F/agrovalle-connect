@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/shared/product-image.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
@@ -22,8 +23,10 @@
       <nav class="main-nav" aria-label="Navegación principal">
         <button class="nav-item active" data-view="inicio" type="button"><span class="nav-icon">⌂</span>Resumen</button>
         <button class="nav-item" data-view="productores" type="button"><span class="nav-icon">♧</span>Productores</button>
+        <button class="nav-item" data-view="vendedores" type="button"><span class="nav-icon">🏪</span>Solicitudes vendedor</button>
         <button class="nav-item" data-view="productos" type="button"><span class="nav-icon">▧</span>Productos</button>
         <a class="nav-item" href="/clientes/index.html"><span class="nav-icon">🛍</span>Tienda clientes</a>
+        <a class="nav-item" href="/vendedor/panel.html"><span class="nav-icon">🏪</span>Panel Vendedor</a>
       </nav>
       <div class="sidebar-note"><span class="note-leaf">✳</span><strong>Del campo al mercado</strong><p>Conecta la oferta agrícola con nuevas oportunidades.</p></div>
       <div class="sidebar-footer"><span class="connection-dot"></span>API conectada</div>
@@ -77,6 +80,15 @@
           </div>
         </section>
 
+        <section class="view" id="view-vendedores">
+          <div class="page-intro"><div><span class="eyebrow">REVISIÓN DE CUENTAS</span><h1>Solicitudes de vendedor</h1><p>Aprueba las tiendas que podrán iniciar sesión y gestionar sus productos.</p></div><span class="intro-icon">🏪</span></div>
+          <section class="list-card">
+            <div class="card-heading list-heading"><div><h2>Solicitudes pendientes</h2><p>Las cuentas aprobadas podrán acceder al panel de vendedor.</p></div><span class="count-pill" id="seller-request-count">0</span></div>
+            <div class="directory-list" id="seller-request-list"></div>
+            <div class="empty-state compact" id="seller-request-empty"><span class="empty-icon">✓</span><strong>No hay solicitudes pendientes</strong><p>Las nuevas solicitudes de vendedor aparecerán aquí.</p></div>
+          </section>
+        </section>
+
         <section class="view" id="view-productos">
           <div class="page-intro"><div><span class="eyebrow">OFERTA AGRÍCOLA</span><h1>Productos</h1><p>Publica cosechas y mantén visible la oferta de cada productor.</p></div><span class="intro-icon gold-icon">▧</span></div>
           <div class="management-grid product-management-grid">
@@ -86,6 +98,7 @@
               <div class="form-row"><label>Fecha de cosecha<input name="fechaCosecha" type="date" required></label><label>Precio por unidad (COP)<input name="precio" type="number" min="0" step="100" placeholder="Ej. 12000" required></label></div>
               <label>Productor<select name="productorId" id="product-producer" required><option value="">Cargando productores...</option></select></label>
               <label>Ubicación<input name="ubicacion" id="product-location" type="text" placeholder="Ej. Tuluá, Valle del Cauca" maxlength="150"><small class="field-hint">Si la dejas vacía, usamos la ubicación del productor.</small></label>
+              <div class="product-image-field"><label for="product-image">Foto del producto (opcional)</label><input id="product-image" name="imagen" type="file" accept="image/jpeg,image/png,image/webp"><small class="field-hint">JPG, PNG o WebP. Máximo 5 MB; si no agregas una foto, se mostrará el emoji.</small><div class="product-image-preview" data-image-preview hidden><img data-image-preview-image alt="Vista previa del producto"><button class="inline-link" data-clear-image type="button">Quitar foto</button></div></div>
               <button class="button button-primary gold-button submit-button" type="submit">Publicar producto <span aria-hidden="true">→</span></button>
               <p class="form-callout" id="no-producers-note" hidden>Primero debes <button class="inline-link" data-go="productores" type="button">registrar un productor</button>.</p></form>
             <section class="list-card product-list-card"><div class="card-heading list-heading"><div><h2>Productos publicados</h2><p>Oferta agrícola registrada</p></div><span class="count-pill gold-pill" id="product-list-count">0</span></div>

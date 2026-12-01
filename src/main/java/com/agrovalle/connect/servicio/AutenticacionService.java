@@ -5,8 +5,10 @@ import com.agrovalle.connect.dto.PerfilActualizacionRequest;
 import com.agrovalle.connect.dto.PerfilResponse;
 import com.agrovalle.connect.modelo.Administrador;
 import com.agrovalle.connect.modelo.Comprador;
+import com.agrovalle.connect.modelo.Vendedor;
 import com.agrovalle.connect.repositorio.AdministradorRepository;
 import com.agrovalle.connect.repositorio.CompradorRepository;
+import com.agrovalle.connect.repositorio.VendedorRepository;
 import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
@@ -30,12 +32,16 @@ public class AutenticacionService {
 
     private final CompradorRepository compradorRepository;
 
+    private final VendedorRepository vendedorRepository;
+
     private final BCryptPasswordEncoder codificador = new BCryptPasswordEncoder();
 
     public AutenticacionService(AdministradorRepository administradorRepository,
-            CompradorRepository compradorRepository) {
+            CompradorRepository compradorRepository,
+            VendedorRepository vendedorRepository) {
         this.administradorRepository = administradorRepository;
         this.compradorRepository = compradorRepository;
+        this.vendedorRepository = vendedorRepository;
     }
 
     @Transactional(readOnly = true)
@@ -55,6 +61,19 @@ public class AutenticacionService {
                     administrador.getUsuario());
             return new UsuarioAutenticado("ADMIN", administrador.getId(), nombre);
         }
+        if ("VENDEDOR".equals(tipo) || "AUTO".equals(tipo)) {
+            Vendedor vendedor = vendedorRepository.findByCorreoAndActivoTrue(
+                            solicitud.usuario().trim().toLowerCase(Locale.ROOT))
+                    .filter(cuenta -> codificador.matches(solicitud.contrasena(), cuenta.getContrasenaHash()))
+                    .orElse(null);
+            if (vendedor != null) {
+                String nombre = nombreCompleto(vendedor.getNombre(), vendedor.getApellido(), vendedor.getNombre());
+                return new UsuarioAutenticado("VENDEDOR", vendedor.getId(), nombre);
+            }
+            if ("VENDEDOR".equals(tipo)) {
+                throw credencialesInvalidas();
+            }
+        }
         if ("COMPRADOR".equals(tipo) || "AUTO".equals(tipo)) {
             Comprador comprador = compradorRepository.findByCorreo(
                             solicitud.usuario().trim().toLowerCase(Locale.ROOT))
@@ -72,6 +91,12 @@ public class AutenticacionService {
             Administrador admin = administradorRepository.findById(id)
                     .orElseThrow(AutenticacionService::sesionInvalida);
             return new PerfilResponse(tipo, admin.getNombre(), admin.getApellido(), admin.getCorreo(), null);
+        }
+        if ("VENDEDOR".equals(tipo)) {
+            Vendedor vendedor = vendedorRepository.findById(id)
+                    .orElseThrow(AutenticacionService::sesionInvalida);
+            return new PerfilResponse(tipo, vendedor.getNombre(), vendedor.getApellido(),
+                    vendedor.getCorreo(), vendedor.getTelefono());
         }
         Comprador comprador = compradorRepository.findById(id)
             .orElseThrow(AutenticacionService::sesionInvalida);
@@ -93,6 +118,9 @@ public class AutenticacionService {
         validarCambioContrasena(datos.contrasenaActual(), datos.contrasenaNueva());
         if ("ADMIN".equals(tipo)) {
             return actualizarAdministrador(id, datos, correo);
+        }
+        if ("VENDEDOR".equals(tipo)) {
+            return actualizarVendedor(id, datos, correo);
         }
         return actualizarComprador(id, datos, correo);
     }
@@ -127,6 +155,28 @@ public class AutenticacionService {
         compradorRepository.save(comprador);
         return new PerfilResponse("COMPRADOR", comprador.getNombre(), comprador.getApellido(),
                 comprador.getCorreo(), comprador.getTelefono());
+    }
+
+    private PerfilResponse actualizarVendedor(Long id, PerfilActualizacionRequest datos, String correo) {
+        Vendedor vendedor = vendedorRepository.findById(id).orElseThrow(AutenticacionService::sesionInvalida);
+        if (vendedorRepository.existsByCorreoAndIdNot(correo, id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ese correo ya está registrado.");
+        }
+        if (compradorRepository.existsByCorreo(correo)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ese correo ya está registrado por un comprador.");
+        }
+        if (datos.telefono() == null || !TELEFONO.matcher(datos.telefono()).matches()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "El teléfono debe ser un celular colombiano de 10 dígitos.");
+        }
+        vendedor.setNombre(datos.nombre().trim());
+        vendedor.setApellido(datos.apellido().trim());
+        vendedor.setCorreo(correo);
+        vendedor.setTelefono(datos.telefono());
+        actualizarContrasena(datos, vendedor.getContrasenaHash(), vendedor::setContrasenaHash);
+        vendedorRepository.save(vendedor);
+        return new PerfilResponse("VENDEDOR", vendedor.getNombre(), vendedor.getApellido(),
+                vendedor.getCorreo(), vendedor.getTelefono());
     }
 
     private void validarCambioContrasena(String actual, String nueva) {

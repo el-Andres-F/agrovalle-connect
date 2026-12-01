@@ -35,9 +35,10 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<RegistroResponse> register(@RequestBody RegistroRequest solicitud) {
-        if (solicitud == null || solicitud.tipo() != TipoUsuario.COMPRADOR) {
+        if (solicitud == null || (solicitud.tipo() != TipoUsuario.COMPRADOR
+                && solicitud.tipo() != TipoUsuario.VENDEDOR)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                    "El registro público está disponible únicamente para compradores.");
+                    "El registro público está disponible únicamente para compradores y solicitudes de vendedor.");
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(registroService.registrar(solicitud));
     }

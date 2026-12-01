@@ -6,15 +6,18 @@ import com.agrovalle.connect.modelo.Comprador;
 import com.agrovalle.connect.modelo.Pedido;
 import com.agrovalle.connect.modelo.PedidoDetalle;
 import com.agrovalle.connect.modelo.Producto;
+import com.agrovalle.connect.modelo.Vendedor;
 import com.agrovalle.connect.repositorio.CompradorRepository;
 import com.agrovalle.connect.repositorio.PedidoRepository;
 import com.agrovalle.connect.repositorio.ProductoRepository;
+import com.agrovalle.connect.repositorio.VendedorRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,24 +35,56 @@ public class PagoPseService {
 
     private final CheckoutStrategy checkoutStrategy;
 
+    private final VendedorRepository vendedorRepository;
+
+    private final BCryptPasswordEncoder codificador = new BCryptPasswordEncoder();
+
     public PagoPseService(ProductoRepository productoRepository,
             CompradorRepository compradorRepository,
             PedidoRepository pedidoRepository,
-            CheckoutStrategy checkoutStrategy) {
+            CheckoutStrategy checkoutStrategy,
+            VendedorRepository vendedorRepository) {
         this.productoRepository = productoRepository;
         this.compradorRepository = compradorRepository;
         this.pedidoRepository = pedidoRepository;
         this.checkoutStrategy = checkoutStrategy;
+        this.vendedorRepository = vendedorRepository;
     }
 
     @Transactional
     public PagoPseResponse iniciar(SolicitudPagoPse solicitud, Long compradorId) {
+        return iniciarConComprador(solicitud, compradorId);
+    }
+
+    @Transactional
+    public PagoPseResponse iniciarComoVendedor(SolicitudPagoPse solicitud, Long vendedorId) {
+        if (vendedorId == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Inicia sesión como vendedor para comprar.");
+        }
+        validarCarrito(solicitud);
+        Vendedor vendedor = vendedorRepository.findByIdAndActivoTrue(vendedorId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,
+                        "La cuenta de vendedor no está activa."));
+        Comprador comprador = vendedor.getComprador();
+        if (comprador == null) {
+            comprador = new Comprador();
+            comprador.setNombre(vendedor.getNombre());
+            comprador.setApellido(vendedor.getApellido());
+            comprador.setCorreo(vendedor.getCorreo());
+            comprador.setTelefono(vendedor.getTelefono());
+            comprador.setContrasenaHash(codificador.encode(UUID.randomUUID().toString()));
+            comprador = compradorRepository.save(comprador);
+            vendedor.setComprador(comprador);
+            vendedorRepository.save(vendedor);
+        }
+        return iniciarConComprador(solicitud, comprador.getId());
+    }
+
+    private PagoPseResponse iniciarConComprador(SolicitudPagoPse solicitud, Long compradorId) {
         if (compradorId == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Inicia sesión como cliente para pagar.");
         }
-        if (solicitud == null || solicitud.items() == null || solicitud.items().isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El carrito está vacío.");
-        }
+        validarCarrito(solicitud);
         Comprador comprador = compradorRepository.findById(compradorId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Cuenta no encontrada."));
 
@@ -99,5 +134,11 @@ public class PagoPseService {
         }
         return new PagoPseResponse(referencia, checkoutStrategy.crearUrl(referencia, totalCentavos, comprador),
                 totalCentavos, "COP", true, null);
+    }
+
+    private void validarCarrito(SolicitudPagoPse solicitud) {
+        if (solicitud == null || solicitud.items() == null || solicitud.items().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El carrito está vacío.");
+        }
     }
 }

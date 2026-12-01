@@ -1,0 +1,104 @@
+batch_id: "S3-B01"
+completed_tasks:
+  - "T-S3-01"
+  - "T-S3-02"
+  - "T-S3-03"
+  - "T-S3-04"
+  - "T-S3-05"
+blocked_tasks: []
+files_changed:
+  T-S3-01:
+    - file: "Dockerfile"
+      change_type: "modified"
+      description: "Unifica las etapas de compilacion y ejecucion en Java 17."
+  T-S3-02:
+    - file: "src/main/resources/application.properties"
+      change_type: "modified"
+      description: "Elimina credenciales locales fijas y exige variables de entorno."
+  T-S3-03:
+    - file: "src/main/resources/application-staging.yml"
+      change_type: "modified"
+      description: "Alinea las variables de staging con los nombres documentados."
+  T-S3-04:
+    - file: "src/main/resources/application-prod.yml"
+      change_type: "modified"
+      description: "Alinea las variables de produccion y conserva compatibilidad con variables locales."
+  T-S3-05:
+    - file: ".github/workflows/cd.yml"
+      change_type: "modified"
+      description: "Exige webhook y URL publica, y verifica GET /api/v1/estado."
+  T-S3-05-tests:
+    - file: "src/test/java/com/agrovalle/connect/ConnectApplicationTests.java"
+      change_type: "modified"
+      description: "Configura variables de administrador del contexto de pruebas sin secretos reales."
+upstream_artifacts_consumed:
+  T-S3-01:
+    - artifact: "docs/sprint-3-review.md"
+      used_for: "Entrega Sprint 3 y brechas de despliegue"
+  T-S3-05:
+    - artifact: ".github/workflows/cd.yml"
+      used_for: "Pipeline de despliegue continuo y smoke test"
+evidence_mapping:
+  T-S3-05:
+    - upstream: "docs/sprint-3-review.md#GET /api/v1/estado"
+      output: ".github/workflows/cd.yml"
+      evidence: "cd.yml verifica HTTP 200 y falla si no hay URL o respuesta"
+required_endpoints:
+  - method: "GET"
+    path: "/api/v1/estado"
+    source: "EstadoController"
+    status: "implemented"
+  - method: "POST"
+    path: "/api/v1/auth/register"
+    source: "AuthController"
+    status: "implemented"
+traceability:
+  - requirement: "SPRINT-3-CD"
+    plan_item: "Perfil de staging y despliegue"
+    task: "T-S3-01"
+    files: ["Dockerfile"]
+    status: "completed"
+  - requirement: "SPRINT-3-SECRETS"
+    plan_item: "Credenciales desde variables de entorno"
+    task: "T-S3-02"
+    files: ["src/main/resources/application.properties"]
+    status: "completed"
+  - requirement: "SPRINT-3-STAGING"
+    plan_item: "Perfil y variables de staging"
+    task: "T-S3-03"
+    files: ["src/main/resources/application-staging.yml"]
+    status: "completed"
+  - requirement: "SPRINT-3-CD"
+    plan_item: "Webhook y smoke test"
+    task: "T-S3-05"
+    files: [".github/workflows/cd.yml"]
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings: []
+test_results:
+  S3-Maven:
+    command: "./mvnw.cmd -B clean verify"
+    passed: 93
+    failed: 0
+    skipped: 0
+    failures: []
+    coverage:
+      instruction: "81.7%"
+      branch: "61.09%"
+  S3-Checkstyle:
+    command: "./mvnw.cmd -B checkstyle:check"
+    passed: 1
+    failed: 0
+    skipped: 0
+    failures: []
+endpoint_probes:
+  - method: "GET"
+    path: "/api/v1/estado"
+    status: "200"
+    result: "PASS"
+    response: "PostgreSQL Connected"
+  - method: "POST"
+    path: "/api/v1/auth/register"
+    status: "201"
+    result: "PASS"

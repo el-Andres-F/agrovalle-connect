@@ -1,7 +1,8 @@
 import { CATEGORIAS, arteDe, claveCategoria, etiquetaCategoria, iniciales, municipioDe, ubicacionDe } from "/shared/producto-art.js";
+import { bindProductImagePreview, renderProductImage } from "/shared/product-image.js";
 
 const API = "/api/v1";
-const state = { productores: [], productos: [], resumen: null, categoria: "TODAS", toastTimer: null };
+const state = { productores: [], productos: [], solicitudesVendedor: [], resumen: null, categoria: "TODAS", toastTimer: null };
 
 const byId = (id) => document.getElementById(id);
 const money = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
@@ -25,14 +26,16 @@ function showToast(message, type = "success") {
 }
 
 async function request(url, options = {}) {
-  const response = await fetch(url, { ...options, headers: { "Content-Type": "application/json", ...options.headers } });
+  const headers = { ...options.headers };
+  if (!(options.body instanceof FormData)) headers["Content-Type"] = "application/json";
+  const response = await fetch(url, { ...options, headers });
   const text = await response.text();
   let result = null;
   if (text) {
     try { result = JSON.parse(text); } catch { result = text; }
   }
   if (!response.ok) {
-    const message = typeof result === "string" ? result : result?.message;
+    const message = typeof result === "string" ? result : result?.message || result?.detail;
     throw new Error(message || `La solicitud falló (${response.status}).`);
   }
   return result;
@@ -177,6 +180,71 @@ function renderProducerPanel() {
   byId("producer-panel").hidden = state.productores.length === 0;
 }
 
+function renderSolicitudesVendedor() {
+  const list = byId("seller-request-list");
+  list.replaceChildren(...state.solicitudesVendedor.map((solicitud) => {
+    const item = makeElement("article", "directory-item");
+    item.append(makeElement("span", "person-avatar", iniciales(solicitud.nombre)));
+    const info = makeElement("div", "person-info");
+    info.append(
+      makeElement("strong", "", `${solicitud.nombreTienda} · ${solicitud.nombre} ${solicitud.apellido}`),
+      makeElement("span", "", solicitud.correo),
+      makeElement("span", "", [solicitud.telefono, solicitud.ubicacionTienda].filter(Boolean).join(" · "))
+    );
+    const actions = makeElement("div", "seller-application-actions");
+    const approveButton = makeElement("button", "button button-primary", "Aprobar");
+    approveButton.type = "button";
+    approveButton.addEventListener("click", () => aprobarSolicitudVendedor(solicitud.id, approveButton));
+    const rejectButton = makeElement("button", "button seller-reject-button", "Rechazar");
+    rejectButton.type = "button";
+    rejectButton.addEventListener("click", () => rechazarSolicitudVendedor(solicitud, rejectButton));
+    actions.append(approveButton, rejectButton);
+    item.append(info, actions);
+    return item;
+  }));
+  byId("seller-request-count").textContent = state.solicitudesVendedor.length;
+  byId("seller-request-empty").hidden = state.solicitudesVendedor.length > 0;
+}
+
+async function cargarSolicitudesVendedor() {
+  try {
+    const solicitudes = await request(`${API}/admin/vendedores/pendientes`);
+    state.solicitudesVendedor = Array.isArray(solicitudes) ? solicitudes : [];
+    renderSolicitudesVendedor();
+  } catch (error) {
+    showToast(`No fue posible cargar las solicitudes: ${error.message}`, "error");
+  }
+}
+
+async function aprobarSolicitudVendedor(vendedorId, button) {
+  button.disabled = true;
+  try {
+    await request(`${API}/admin/vendedores/${vendedorId}/aprobar`, { method: "POST" });
+    showToast("Cuenta de vendedor aprobada. Ya puede iniciar sesión.");
+    await cargarSolicitudesVendedor();
+  } catch (error) {
+    showToast(`No se pudo aprobar la cuenta: ${error.message}`, "error");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function rechazarSolicitudVendedor(solicitud, button) {
+  if (!window.confirm(`¿Rechazar la solicitud de ${solicitud.nombreTienda}? La solicitud se eliminará y la persona podrá volver a registrarse.`)) {
+    return;
+  }
+  button.disabled = true;
+  try {
+    await request(`${API}/admin/vendedores/${solicitud.id}/rechazar`, { method: "POST" });
+    showToast("Solicitud rechazada y eliminada.");
+    await cargarSolicitudesVendedor();
+  } catch (error) {
+    showToast(`No se pudo rechazar la solicitud: ${error.message}`, "error");
+  } finally {
+    button.disabled = false;
+  }
+}
+
 /* ---------- Productos ---------- */
 function renderCategoryOptions() {
   const select = byId("product-category");
@@ -199,7 +267,8 @@ function renderProducts() {
   list.replaceChildren(...products.map((product) => {
     const art = arteDe(product);
     const card = makeElement("article", "product-card");
-    const tile = makeElement("div", "art", art.emoji); tile.style.background = art.bg;
+    const tile = makeElement("div", "art");
+    renderProductImage(tile, product, art);
     const body = makeElement("div", "body");
     const place = productTown(product);
     body.append(makeElement("span", "cat", etiquetaCategoria(product.categoria)), makeElement("h3", "", product.nombre),
@@ -246,7 +315,11 @@ async function refreshData(showMessage = false) {
   }
 }
 
-document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.view)));
+document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => {
+  const viewName = button.dataset.view;
+  navigate(viewName);
+  if (viewName === "vendedores") cargarSolicitudesVendedor();
+}));
 document.querySelectorAll("[data-go]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.go)));
 byId("refresh-button").addEventListener("click", () => refreshData(true));
 byId("product-filters").addEventListener("click", (event) => {
@@ -312,14 +385,31 @@ byId("product-form").addEventListener("submit", async (event) => {
   const button = form.querySelector("button[type='submit']");
   button.disabled = true;
   try {
+    const imageFile = form.elements.imagen.files[0] || null;
     const values = Object.fromEntries(new FormData(form));
+    delete values.imagen;
     const data = { ...values, cantidad: Number(values.cantidad), precio: Number(values.precio), productorId: Number(values.productorId) };
     const product = await request(`${API}/productos`, { method: "POST", body: JSON.stringify(data) });
     form.reset();
     form.elements.fechaCosecha.value = new Date().toISOString().slice(0, 10);
     byId("product-location").placeholder = "Ej. Tuluá, Valle del Cauca";
+    productImagePreview.clear();
+    let imageError = null;
+    if (imageFile) {
+      const imageData = new FormData();
+      imageData.append("imagen", imageFile);
+      try {
+        await request(`${API}/productos/${product.id}/imagen`, { method: "POST", body: imageData });
+      } catch (error) {
+        imageError = error;
+      }
+    }
     await refreshData();
-    showToast(`Producto ${product.nombre} publicado correctamente.`);
+    if (imageError) {
+      showToast(`Producto publicado; no se pudo cargar la foto (${imageError.message}). Se mostrará el emoji.`, "error");
+    } else {
+      showToast(`Producto ${product.nombre} publicado correctamente.`);
+    }
   } catch (error) {
     showToast(`No se pudo publicar el producto: ${error.message}`, "error");
   } finally {
@@ -329,5 +419,6 @@ byId("product-form").addEventListener("submit", async (event) => {
 
 byId("today-label").textContent = new Intl.DateTimeFormat("es-CO", { dateStyle: "full" }).format(new Date());
 byId("product-form").elements.fechaCosecha.value = new Date().toISOString().slice(0, 10);
+const productImagePreview = bindProductImagePreview(byId("product-form"));
 renderCategoryOptions();
 refreshData();

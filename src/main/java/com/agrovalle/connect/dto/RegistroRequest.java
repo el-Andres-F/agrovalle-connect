@@ -1,8 +1,10 @@
 package com.agrovalle.connect.dto;
 
 /**
- * Cuerpo del registro. PRODUCTOR usa nombre, ubicacion y cedula (HU-01).
- * COMPRADOR usa nombre, correo, telefono y contrasena (HU-06).
+ * Cuerpo del registro.
+ * PRODUCTOR usa nombre, ubicacion y cedula (HU-01).
+ * COMPRADOR usa nombre, apellido, correo, telefono y contrasena (HU-06).
+ * VENDEDOR usa nombre, apellido, correo, telefono, contrasena, ubicacion (ubicacion_tienda) y nombreTienda.
  */
 public record RegistroRequest(
         TipoUsuario tipo,
@@ -13,5 +15,6 @@ public record RegistroRequest(
         String telefono,
         String contrasena,
         String apellido,
-        String contacto) {
+        String contacto,
+        String nombreTienda) {
 }

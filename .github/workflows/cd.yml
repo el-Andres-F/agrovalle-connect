@@ -1,4 +1,4 @@
-name: Continuous Deployment (CD) - Staging Pipeline
+name: CD Staging/Production
 
 on:
   push:
@@ -59,15 +59,42 @@ jobs:
       - name: Verify JaCoCo Coverage Threshold (>= 60%)
         run: ./mvnw -B jacoco:check
 
-  deploy-to-staging:
-    name: Deploy Application to Staging Cloud
+  deploy-to-production:
+    name: Deploy Application to PaaS and Verify
     needs: verify-and-test
     runs-on: ubuntu-latest
 
     steps:
-      - name: Trigger Staging Deployment Webhook
+      - name: Trigger Production Deployment Webhook
         env:
           DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}
         run: |
-          echo "Ejecutando despliegue automatico a ambiente Staging..."
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo "::error::Secret DEPLOY_HOOK_URL no definido."
+            exit 1
+          fi
+          echo "Ejecutando despliegue automatico a ambiente Produccion..."
           curl --fail --silent --show-error -X POST "$DEPLOY_HOOK_URL"
+
+      - name: Verificar HTTP 200 en /api/v1/estado
+        env:
+          PROD_URL: ${{ vars.PROD_URL }}
+          STAGING_URL: ${{ vars.STAGING_URL }}
+        run: |
+          DEPLOY_URL="${PROD_URL:-$STAGING_URL}"
+          if [ -z "$DEPLOY_URL" ]; then
+            echo "::error::Define la variable PROD_URL o STAGING_URL en Actions > Variables."
+            exit 1
+          fi
+          # La PaaS puede tardar en reiniciar (cold start / redeploy): se reintenta hasta ~5 minutos.
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /tmp/estado.json -w "%{http_code}" "$DEPLOY_URL/api/v1/estado" || true)
+            echo "Intento $i: HTTP $code"
+            if [ "$code" = "200" ]; then
+              cat /tmp/estado.json
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::/api/v1/estado no respondio 200 OK."
+          exit 1

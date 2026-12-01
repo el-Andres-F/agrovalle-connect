@@ -25,7 +25,8 @@ public class ProductorService {
     @Transactional
     public RegistroResponse crear(Productor productor) {
         RegistroRequest request = new RegistroRequest(TipoUsuario.PRODUCTOR, productor.getNombre(),
-                productor.getUbicacion(), productor.getCedula(), null, null, null, null, productor.getContacto());
+                productor.getUbicacion(), productor.getCedula(), null, null, null, null, productor.getContacto(),
+                null);
         return registroService.registrar(request);
     }
 

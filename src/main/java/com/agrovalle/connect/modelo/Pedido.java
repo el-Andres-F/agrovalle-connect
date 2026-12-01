@@ -80,6 +80,10 @@ public class Pedido {
         return estado;
     }
 
+    public void setEstado(String estado) {
+        this.estado = estado;
+    }
+
     public LocalDateTime getFechaCreacion() {
         return fechaCreacion;
     }

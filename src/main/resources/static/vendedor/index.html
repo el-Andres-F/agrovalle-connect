@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FAF5EC">
+  <title>AgroValle Connect | Acceso Vendedor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <header class="access-header">
+    <a class="access-brand" href="/clientes/index.html">
+      <span class="brand-mark">A<span>V</span></span>
+      <span><strong>AgroValle</strong><small>CONNECT</small></span>
+    </a>
+    <a class="back-link" href="/clientes/index.html"><i data-lucide="arrow-left"></i> Volver a la tienda</a>
+  </header>
+
+  <main class="access-layout">
+    <section class="access-story">
+      <div class="story-content">
+          <span class="story-kicker"><i data-lucide="store"></i> ESPACIO VENDEDOR</span>
+          <h1>Gestiona tu<br>negocio<span>.</span></h1>
+          <p>Accede a tu panel de ventas, productos y pedidos. Todo lo que necesitas para hacer crecer tu negocio.</p>
+      </div>
+
+      <!-- Diseño abstracto moderno -->
+      <div class="story-art" aria-hidden="true">
+        <div class="abstract-circle circle-1"></div>
+        <div class="abstract-circle circle-2"></div>
+        <div class="art-glass-card">
+            <i data-lucide="shopping-bag" class="art-icon"></i>
+        </div>
+      </div>
+
+      <div class="story-caption"><i data-lucide="check-circle-2"></i> Tu tienda, tus reglas, tu crecimiento.</div>
+    </section>
+
+    <section class="access-panel">
+      <div class="form-container">
+          <div class="form-heading">
+            <span class="section-kicker">PANEL DE VENDEDOR</span>
+            <h2>Bienvenido de nuevo.</h2>
+            <p>Inicia sesión para gestionar tus productos y ventas.</p>
+          </div>
+          <div class="access-message" id="access-message" role="status" aria-live="polite"></div>
+
+          <form class="access-form" id="login-form">
+            <div class="input-group">
+                <label for="login-user">Correo electrónico</label>
+                <div class="input-wrapper">
+                    <i data-lucide="mail"></i>
+                    <input id="login-user" name="usuario" type="email" autocomplete="username" placeholder="vendedor@ejemplo.com" required>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="login-password">Contraseña</label>
+                <div class="input-wrapper">
+                    <i data-lucide="lock"></i>
+                    <input id="login-password" name="contrasena" type="password" autocomplete="current-password" placeholder="••••••••" required>
+                </div>
+            </div>
+
+            <button class="submit-button" type="submit">
+                <i data-lucide="log-in"></i>
+                <span>Iniciar sesión</span>
+                <i data-lucide="arrow-right" class="arrow"></i>
+            </button>
+          </form>
+
+          <div class="form-footer">
+              <a class="back-to-shop" href="/vendedor/registro.html"><i data-lucide="user-plus"></i> Solicitar cuenta de vendedor</a>
+              <div class="access-divider"><span>OTRAS OPCIONES</span></div>
+              <a class="back-to-shop" href="/acceso/index.html"><i data-lucide="user"></i> Acceso compradores</a>
+              <a class="back-to-shop" href="/acceso/index.html?tipo=admin"><i data-lucide="shield"></i> Acceso administrador</a>
+              <a class="back-to-shop" href="/clientes/index.html"><i data-lucide="store"></i> Volver a la tienda</a>
+          </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="index.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 import { API, ADDR_KEY, money, mountHeader, mountFooter, getCart, saveCart, addToCart, isFav, toggleFav, getFavs, leer, guardar } from "/shared/tienda.js";
 import { arteDe, claveCategoria, iniciales, ubicacionDe, municipioDe } from "/shared/producto-art.js";
+import { renderProductImage } from "/shared/product-image.js";
 
 const byId = (id) => document.getElementById(id);
 const make = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; };
@@ -19,7 +20,8 @@ function shortName(name) {
 function cartLine(item, index) {
   const art = arteDe({ nombre: item.name, categoria: item.category });
   const row = make("article", "cart-line");
-  const tile = make("div", "line-art", art.emoji); tile.style.background = art.bg;
+  const tile = make("div", "line-art");
+  renderProductImage(tile, { nombre: item.name, imagenUrl: item.imageUrl }, art);
 
   const info = make("div", "line-info");
   info.append(make("h3", "", item.name), make("p", "", `${item.producer || "Productor local"}${item.place ? ` · ${municipioDe(item.place)}` : ""}`));
@@ -48,7 +50,8 @@ function cartLine(item, index) {
 function miniCard(product, kind) {
   const art = arteDe(product);
   const card = make("article", "mini-card");
-  const tile = make(kind === "fav" ? "button" : "div", "mini-art", art.emoji); tile.style.background = art.bg;
+  const tile = make(kind === "fav" ? "button" : "div", "mini-art");
+  renderProductImage(tile, product, art);
   if (kind === "fav") { tile.type = "button"; tile.title = "Agregar al carrito"; tile.setAttribute("aria-label", `Agregar ${product.nombre} al carrito`); tile.addEventListener("click", () => { addToCart(product); cart = getCart(); render(); }); }
   const foot = make("div", "mini-foot");
   const text = make("div"); text.append(make("strong", "", product.nombre), make("small", "", money.format(Number(product.precio) || 0)));

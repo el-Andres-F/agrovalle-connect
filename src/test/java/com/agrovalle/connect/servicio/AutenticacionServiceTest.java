@@ -13,6 +13,7 @@ import com.agrovalle.connect.modelo.Administrador;
 import com.agrovalle.connect.modelo.Comprador;
 import com.agrovalle.connect.repositorio.AdministradorRepository;
 import com.agrovalle.connect.repositorio.CompradorRepository;
+import com.agrovalle.connect.repositorio.VendedorRepository;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,6 +33,9 @@ class AutenticacionServiceTest {
 
     @Mock
     private CompradorRepository compradorRepository;
+
+    @Mock
+    private VendedorRepository vendedorRepository;
 
     @InjectMocks
     private AutenticacionService autenticacionService;
@@ -82,6 +86,18 @@ class AutenticacionServiceTest {
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
                 () -> autenticacionService.autenticar(new LoginRequest("admin", "clave123", "ADMIN")));
+
+        assertEquals(HttpStatus.UNAUTHORIZED, error.getStatusCode());
+    }
+
+    @Test
+    void vendedorPendienteNoPuedeIniciarSesion() {
+        when(administradorRepository.findByUsuario("maria@example.com")).thenReturn(Optional.empty());
+        when(vendedorRepository.findByCorreoAndActivoTrue("maria@example.com")).thenReturn(Optional.empty());
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> autenticacionService.autenticar(
+                        new LoginRequest("maria@example.com", "clave123", "VENDEDOR")));
 
         assertEquals(HttpStatus.UNAUTHORIZED, error.getStatusCode());
     }

@@ -87,7 +87,7 @@ flowchart LR
 - PostgreSQL
 - Git y GitHub
 
-La cobertura mínima de JaCoCo requerida para el segundo corte es 60 % en instrucciones y 60 % en ramas; el gate se valida con `mvn verify`.
+La cobertura mínima de JaCoCo requerida (desde el segundo corte) es 60 % en instrucciones y 60 % en ramas; el gate se valida con `mvn verify`.
 
 ## Seleccion de Java
 
@@ -122,9 +122,9 @@ Se utiliza GitFlow para separar el desarrollo de nuevas funcionalidades de las v
 - `feature/*`: desarrollo de historias de usuario.
 - `fix/*`: correcciones puntuales.
 
-Los cambios se integran mediante Pull Requests revisados por otro integrante del equipo.
+El flujo esperado es integrar los cambios mediante Pull Requests revisados por otro integrante del equipo; la aplicación efectiva de esta regla depende de la protección configurada en GitHub.
 
-**Justificación:** el equipo optó por GitFlow (en lugar de Trunk-Based Development) porque el tamaño del equipo es pequeño, la dedicación es parcial (estudiantes) y el proyecto aún no cuenta con integración continua real. Aislar cada Historia de Usuario en una rama `feature/*` evita romper `develop` con cambios incompletos, y usar `develop` como rama de integración antes de `main` reduce los tiempos de espera entre integrantes: cada quien avanza en su propia rama y solo debe resolver conflictos al abrir el Pull Request, no en cada commit. Las ramas `feature/*` se mantienen deliberadamente cortas (una historia = una rama) para minimizar el riesgo de "Merge Hell" propio de ramas de larga duración.
+**Justificación:** el equipo optó por GitFlow (en lugar de Trunk-Based Development) porque el tamaño del equipo es pequeño y la dedicación es parcial (estudiantes). El repositorio ya cuenta con CI/CD en `.github/workflows/`; el usuario confirma que la protección de `main` está activa. Su evidencia documental se registra en [Scrumban y protección de ramas](docs/scrumban-y-branch-protection.md). Aislar cada Historia de Usuario en una rama `feature/*` evita integrar cambios incompletos, y usar `develop` como rama de integración antes de `main` permite trabajar en paralelo. Las ramas `feature/*` se mantienen deliberadamente cortas (una historia = una rama) para minimizar el riesgo de conflictos propios de ramas de larga duración.
 
 ```mermaid
 gitGraph
@@ -144,7 +144,7 @@ gitGraph
 ## Estructura del proyecto
 
 ```text
-src/main/java/.../modelo        Entidades JPA (Productor, Producto)
+src/main/java/.../modelo        Entidades JPA (Productor, Producto, Pedido, ...)
 src/main/java/.../repositorio   Repositorios Spring Data JPA
 src/main/java/.../controlador   Controladores REST
 src/test/java                   Pruebas automatizadas
@@ -156,12 +156,16 @@ checkstyle.xml                   Reglas de calidad de código (Google Java Style
 
 ## Documentacion
 
-- [Artefactos del segundo corte](docs/diseño/README.md)
-- [Especificación IEEE 29148 de HU-01](docs/ieee29148-req01.md)
-- [Principios SOLID y Strategy](docs/diseño/principios-solid-strategy.md)
-- [Checklist de entrega del segundo corte](docs/entrega-segundo-corte.md)
-- [Configuración pendiente de GitHub Projects y branch protection](docs/scrumban-y-branch-protection.md)
+Índice completo en [`docs/README.md`](docs/README.md).
+
+- [Artefactos de diseño](docs/diseno/README.md) · [Arquitectura MVC y GoF](docs/diseno/arquitectura-mvc-gof.md) · [Diagramas UML](docs/diseno/diagramas-uml.md)
+- [Requisitos: backlog BDD y especificación IEEE 29148](docs/requirements/)
+- [Decisiones de arquitectura (ADR)](docs/architecture-decisions/)
+- [Métricas ágiles del tercer corte](docs/metrics/sprint-metrics-corte3.md)
+- [Sprints 0 a 4](docs/sprints/)
+- [Configuración de GitHub Projects y branch protection](docs/scrumban-y-branch-protection.md)
 - [Guia de ejecucion manual](docs/guia-ejecucion.md)
 - [Product Backlog](BACKLOG.md)
 - [Definition of Done](docs/dod.md)
+- [Checklist y brechas de la entrega final](docs/entregas/checklist-entrega-final.md)
 - [Repositorio público en GitHub](https://github.com/el-Andres-F/agrovalle-connect)
