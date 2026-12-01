@@ -26,7 +26,7 @@
 | Integrante | Qué realizó desde la reunión anterior | Qué realizará a continuación | Impedimentos |
 |---|---|---|---|
 | Andrés Camilo Fuelagan Cuastumal | Integró HU-02 (publicación de productos) y comenzó HU-09 (pago PSE con Wompi). | Terminar la integración de PSE y escribir pruebas con Mockito. | Ninguno |
-| Juan David Chicangana Rodríguez | Cerró la reescritura de la HU-01 en `docs/ieee29148-req01.md`. | Documentar el estado de las historias y preparar la bitácora del sprint. | Ninguno |
+| Juan David Chicangana Rodríguez | Cerró la reescritura de la HU-01 en `docs/requirements/ieee-29148-syrs-agrovalle.md`. | Documentar el estado de las historias y preparar la bitácora del sprint. | Ninguno |
 | Juan José Guerrero Ospina | Implementó el filtro de categorías (HU-04) y avanzó con los wireframes del cliente. | Completar los mockups de administración y de cliente. | Ninguno |
 | Miguel Ángel Hurtado Arias | Creó `ci.yml` con Checkstyle, pruebas y JaCoCo, usando un servicio PostgreSQL en el runner. | Ejecutar el pipeline sobre `main` y revisar el reporte de cobertura. | Las pruebas necesitaban una base PostgreSQL en la CI; se resolvió con el servicio del workflow. |
 
