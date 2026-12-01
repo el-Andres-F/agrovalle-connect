@@ -83,4 +83,44 @@ class ProductoServiceTest {
         assertEquals(0, productoService.listar(" ").size());
         verify(productoRepository, org.mockito.Mockito.times(2)).findAll();
     }
+
+    @Test
+    void listarFiltraPorMunicipioSinImportarTildesNiMayusculas() {
+        Productor productor = new Productor("Ana", "Tuluá", "12345678");
+        Producto enTulua = new Producto("Limon", "FRUTAS", 5, null, 2_500.0, productor);
+        enTulua.setUbicacion("Tuluá");
+        Producto enPalmira = new Producto("Mango", "FRUTAS", 3, null, 3_000.0, productor);
+        enPalmira.setUbicacion("Palmira");
+        when(productoRepository.findAll()).thenReturn(List.of(enTulua, enPalmira));
+
+        List<Producto> productos = productoService.listar(null, "tulua");
+
+        assertEquals(1, productos.size());
+        assertEquals("Limon", productos.get(0).getNombre());
+    }
+
+    @Test
+    void listarSinMunicipioDevuelveElCatalogoSinFiltrar() {
+        Productor productor = new Productor("Ana", "Buga", "12345678");
+        Producto producto = new Producto("Yuca", "VERDURAS", 2, null, 1_000.0, productor);
+        when(productoRepository.findAll()).thenReturn(List.of(producto));
+
+        assertEquals(1, productoService.listar(null, " ").size());
+        assertEquals(1, productoService.listar(null, null).size());
+    }
+
+    @Test
+    void listarCombinaCategoriaYMunicipio() {
+        Productor productor = new Productor("Ana", "Dagua", "12345678");
+        Producto fruta = new Producto("Limon", "FRUTAS", 5, null, 2_500.0, productor);
+        fruta.setUbicacion("Dagua");
+        Producto otraUbicacion = new Producto("Mango", "FRUTAS", 3, null, 3_000.0, productor);
+        otraUbicacion.setUbicacion("Jamundi");
+        when(productoRepository.findByCategoria("FRUTAS")).thenReturn(List.of(fruta, otraUbicacion));
+
+        List<Producto> productos = productoService.listar("frutas", "Dagua");
+
+        assertEquals(1, productos.size());
+        assertEquals("Dagua", productos.get(0).getUbicacion());
+    }
 }

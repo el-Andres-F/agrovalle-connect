@@ -44,6 +44,26 @@ public class ProductoService {
         return productoRepository.findAll();
     }
 
+    /** Lista el catalogo filtrando por categoria y, opcionalmente, por municipio (HU-04). */
+    @Transactional(readOnly = true)
+    public List<Producto> listar(String categoria, String municipio) {
+        List<Producto> productos = listar(categoria);
+        if (municipio == null || municipio.isBlank()) {
+            return productos;
+        }
+        String buscado = normalizarTexto(municipio);
+        return productos.stream()
+                .filter(producto -> producto.getUbicacion() != null
+                        && normalizarTexto(producto.getUbicacion()).contains(buscado))
+                .toList();
+    }
+
+    private String normalizarTexto(String texto) {
+        return Normalizer.normalize(texto.trim(), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT);
+    }
+
     private String normalizarCategoria(String categoria) {
         String sinAcentos = Normalizer.normalize(categoria.trim(), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "");

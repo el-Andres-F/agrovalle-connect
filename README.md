@@ -82,10 +82,11 @@ flowchart LR
 ## Tecnologias
 
 - Java 17
-- Spring Boot
+- Spring Boot 4.1.1 (ver [ADR-004](docs/architecture-decisions/ADR-004-version-spring-boot-4.md))
 - Maven
-- PostgreSQL
-- Git y GitHub
+- PostgreSQL, con migraciones Flyway (`src/main/resources/db/migration/V1__schema_inicial.sql`)
+- Autenticación por sesión HTTP con BCrypt (ver [ADR-002](docs/architecture-decisions/ADR-002-autenticacion-sesion-http.md))
+- Git y GitHub (CI y CD con GitHub Actions)
 
 La cobertura mínima de JaCoCo requerida (desde el segundo corte) es 60 % en instrucciones y 60 % en ramas; el gate se valida con `mvn verify`.
 
@@ -147,6 +148,10 @@ gitGraph
 src/main/java/.../modelo        Entidades JPA (Productor, Producto, Pedido, ...)
 src/main/java/.../repositorio   Repositorios Spring Data JPA
 src/main/java/.../controlador   Controladores REST
+src/main/java/.../dto           Objetos de transferencia (DTO)
+src/main/java/.../servicio      Logica de negocio (Strategy de checkout, listener Observer)
+src/main/resources/db/migration Migraciones Flyway
+.github/workflows               ci.yml y cd.yml
 src/test/java                   Pruebas automatizadas
 docs/                            Documentación y Definition of Done
 BACKLOG.md                       Historias de usuario y prioridades
@@ -169,3 +174,11 @@ checkstyle.xml                   Reglas de calidad de código (Google Java Style
 - [Definition of Done](docs/dod.md)
 - [Checklist y brechas de la entrega final](docs/entregas/checklist-entrega-final.md)
 - [Repositorio público en GitHub](https://github.com/el-Andres-F/agrovalle-connect)
+
+## Entrega final (Tercer Corte)
+
+- Repositorio: <https://github.com/el-Andres-F/agrovalle-connect>
+- Tablero Scrumban: <https://github.com/users/el-Andres-F/projects/2>
+- Servicio desplegado: <https://agrovalle-connect-9xky.onrender.com> (estado: [`/api/v1/estado`](https://agrovalle-connect-9xky.onrender.com/api/v1/estado))
+- Filtros del catálogo: `GET /api/v1/productos?categoria=FRUTAS&municipio=Tuluá`
+- Etiqueta de entrega: `v3.0.0-final`
