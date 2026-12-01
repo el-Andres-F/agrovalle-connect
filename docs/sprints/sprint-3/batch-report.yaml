@@ -33,14 +33,14 @@ files_changed:
       description: "Configura variables de administrador del contexto de pruebas sin secretos reales."
 upstream_artifacts_consumed:
   T-S3-01:
-    - artifact: "docs/sprint-3-review.md"
+    - artifact: "docs/sprints/sprint-3/sprint-3-review.md"
       used_for: "Entrega Sprint 3 y brechas de despliegue"
   T-S3-05:
     - artifact: ".github/workflows/cd.yml"
       used_for: "Pipeline de despliegue continuo y smoke test"
 evidence_mapping:
   T-S3-05:
-    - upstream: "docs/sprint-3-review.md#GET /api/v1/estado"
+    - upstream: "docs/sprints/sprint-3/sprint-3-review.md#GET /api/v1/estado"
       output: ".github/workflows/cd.yml"
       evidence: "cd.yml verifica HTTP 200 y falla si no hay URL o respuesta"
 required_endpoints:
