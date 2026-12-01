@@ -38,3 +38,7 @@ fuera-del-repo/
 docs/*.sql
 !docs/diseno/*.sql
 .vscode/
+
+### Dependencias Node y cargas locales ###
+node_modules/
+uploads/

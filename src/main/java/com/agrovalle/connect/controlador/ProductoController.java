@@ -41,7 +41,8 @@ public class ProductoController {
     }
 
     @GetMapping("/productos")
-    public List<Producto> obtenerProductos(@RequestParam(required = false) String categoria) {
-        return productoService.listar(categoria);
+    public List<Producto> obtenerProductos(@RequestParam(required = false) String categoria,
+            @RequestParam(required = false) String municipio) {
+        return productoService.listar(categoria, municipio);
     }
 }
